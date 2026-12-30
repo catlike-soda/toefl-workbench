@@ -1,0 +1,527 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>托福 5.0 备战工作台 · 东京大学冲刺</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <!-- 顶部导航栏 -->
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <div class="brand-mark">T5</div>
+        <div>
+          <div class="brand-title">托福备战工作台</div>
+          <div class="brand-sub">目标：东京大学 · 新版托福总分 5.0（无单科小分限制）</div>
+        </div>
+      </div>
+
+      <nav class="nav-tabs" role="tablist">
+        <button class="nav-tab active" data-tab="overview">总览与 60/90 天决策</button>
+        <button class="nav-tab" data-tab="diagnostic">首考深度诊断</button>
+        <button class="nav-tab" data-tab="roadmap">分科提分路线图</button>
+        <button class="nav-tab" data-tab="vocab">重点生词本 <span class="nav-badge" id="vocab-count-badge">24</span></button>
+        <button class="nav-tab" data-tab="ctest">完形拼写训练</button>
+      </nav>
+
+      <div class="topbar-actions">
+        <button class="btn btn-sm" onclick="exportBackup()" title="导出本地模考与生词记录">导出备份</button>
+        <label class="btn btn-sm" style="cursor:pointer;">
+          导入
+          <input type="file" accept=".json" onchange="importBackup(event)" style="display:none;" />
+        </label>
+        <button class="btn btn-primary btn-sm" onclick="openMockModal()">+ 录入新模考</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- ==================== TAB 1: 总览与 60/90 天决策 ==================== -->
+    <section id="panel-overview" class="tab-panel active">
+      <div class="insight-banner">
+        <div class="insight-eyebrow">Mock #0 基线诊断 · 26托福官方套题PF01</div>
+        <h3>首考阅读 3.0 是典型「假性低分」，听力 4.5 已给出巨大惊喜</h3>
+        <p>
+          对比你之前的雅思成绩（总分 6.5：阅读 8.0 / 听力 6.0 / 写作 6.0 / 口语 6.5），这次新版托福首考（26托福官方套题PF01）暴露的不是“英语底子差”，而是<strong>自适应题型节奏不熟</strong>：
+          听力一上来就拿到 <strong>4.5</strong>（Module 1 正确率 90% 直通 Hard 档）；而阅读因为前两篇 <code>Complete the Words</code> 耗时 9 分钟且拼写失分，导致最后学术文章只剩 38 秒并被分流到 Easy 档锁死了分数上限。
+          更重要的是，东京大学<strong>无单科小分限制</strong>——只要四科总和达到 <strong>19.0</strong>（均分 4.75 四舍五入即 <strong>5.0</strong>），用「阅读 5.5 + 听力 5.5」拉高总分，口语和写作只需 4.0–4.5 就能稳过！
+        </p>
+      </div>
+
+      <!-- 4个核心KPI -->
+      <div class="grid-4">
+        <div class="kpi-card">
+          <div class="kpi-label"><span>最近模考综合分</span><span class="tag tag-blue">目标 5.0</span></div>
+          <div class="kpi-value tabular" id="kpi-overall">3.5*</div>
+          <div class="kpi-meta" id="kpi-overall-meta">三科均分（口语未评分）</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label"><span>听力 Listening</span><span class="tag tag-emerald">Hard 档</span></div>
+          <div class="kpi-value tabular" id="kpi-listening" style="color:var(--accent-emerald)">4.5</div>
+          <div class="kpi-meta">29/35 (82.9%) · 雅思 6.0 → 强势跃升</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label"><span>阅读 Reading</span><span class="tag tag-rose">掉入 Easy 档</span></div>
+          <div class="kpi-value tabular" id="kpi-reading" style="color:var(--accent-rose)">3.0</div>
+          <div class="kpi-meta">28/48 (58.3%) · 雅思 8.0 底子远未释放</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label"><span>写作 Writing</span><span class="tag tag-indigo">拼写/语序可速提</span></div>
+          <div class="kpi-value tabular" id="kpi-writing" style="color:var(--accent-indigo)">3.0</div>
+          <div class="kpi-meta">造句 7/10 · 拼写查错即可快速拉升</div>
+        </div>
+      </div>
+
+      <!-- 60天 vs 90天决策引擎 -->
+      <div class="card" style="margin-bottom:20px;">
+        <div class="card-title">
+          <span>60 天 vs 90 天考试周期决策看板（未来两周 3 次关键模考追踪）</span>
+          <button class="btn btn-sm btn-primary" onclick="openMockModal()">+ 录入下一次模考</button>
+        </div>
+        <p style="font-size:14px;color:var(--text-muted);">
+          基线模考（Mock #0）用于熟悉界面与暴露盲区；接下来两周内完成的 <strong>关键模考 #1、#2、#3</strong> 将自动触发 60 天 / 90 天周期推荐。
+        </p>
+        <div class="decision-slots" id="decision-slots"></div>
+        <div class="decision-verdict" id="decision-verdict"></div>
+      </div>
+
+      <!-- 趋势图 + 东大 5.0 配分模拟器 -->
+      <div class="grid-main-side">
+        <div class="card">
+          <div class="card-title">
+            <span>模考分数轨迹（1–6 分制）</span>
+            <span class="tag tag-muted">自动随新模考更新</span>
+          </div>
+          <div class="chart-box" id="trend-chart"></div>
+        </div>
+
+        <div class="card">
+          <div class="card-title">
+            <span>东京大学 5.0 配分模拟器</span>
+            <span class="tag tag-blue">总和 ≥ 19.0 即 5.0</span>
+          </div>
+          <p style="font-size:13px;color:var(--text-muted);margin-bottom:14px;">
+            新版托福总分 = 四科均分四舍五入至最近 0.5（4.75 → 5.0）。拖动滑块演练你的最优组合：
+          </p>
+
+          <div class="sim-row">
+            <label for="sim-r">阅读 Reading</label>
+            <input type="range" id="sim-r" min="1" max="6" step="0.5" value="5.5" />
+            <span class="tabular" id="sim-r-val" style="text-align:right;font-weight:700;">5.5</span>
+          </div>
+          <div class="sim-row">
+            <label for="sim-l">听力 Listening</label>
+            <input type="range" id="sim-l" min="1" max="6" step="0.5" value="5.5" />
+            <span class="tabular" id="sim-l-val" style="text-align:right;font-weight:700;">5.5</span>
+          </div>
+          <div class="sim-row">
+            <label for="sim-w">写作 Writing</label>
+            <input type="range" id="sim-w" min="1" max="6" step="0.5" value="4.5" />
+            <span class="tabular" id="sim-w-val" style="text-align:right;font-weight:700;">4.5</span>
+          </div>
+          <div class="sim-row">
+            <label for="sim-s">口语 Speaking</label>
+            <input type="range" id="sim-s" min="1" max="6" step="0.5" value="4.0" />
+            <span class="tabular" id="sim-s-val" style="text-align:right;font-weight:700;">4.0</span>
+          </div>
+
+          <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px;">
+            <button class="btn btn-sm" onclick="applyPresetStrategy(5.5, 5.5, 4.0, 4.0)">扬长方案 (5.5/5.5/4.0/4.0)</button>
+            <button class="btn btn-sm" onclick="applyPresetStrategy(5.0, 5.0, 4.5, 4.5)">均衡方案 (5.0/5.0/4.5/4.5)</button>
+          </div>
+
+          <div class="sim-result">
+            <div>
+              <div style="font-size:12px;color:var(--text-muted);">模拟总分</div>
+              <div class="tabular" id="sim-total-band" style="font-size:28px;font-weight:800;line-height:1.1;">5.0</div>
+              <div style="font-size:12px;color:var(--text-muted);margin-top:2px;" id="sim-detail"></div>
+            </div>
+            <div id="sim-status"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 模考历史记录表 -->
+      <div class="card">
+        <div class="card-title">
+          <span>模考记录台账</span>
+          <span class="tag tag-muted">自动保存于浏览器本地</span>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>阶段</th>
+                <th>套题 / 日期</th>
+                <th>总分</th>
+                <th>阅读</th>
+                <th>听力</th>
+                <th>写作</th>
+                <th>口语</th>
+                <th>复盘备注</th>
+                <th>操作</th>
+              </tr>
+            </thead>
+            <tbody id="mock-history-body"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 2: 首考深度诊断 (Mock #0) ==================== -->
+    <section id="panel-diagnostic" class="tab-panel">
+      <div class="section-head">
+        <div>
+          <h1 class="section-title">基线模考深度诊断 · 26托福官方套题PF01</h1>
+          <p class="section-desc">考试时间：2026-12-28 23:00 · 逐题还原失分根因与时间分配</p>
+        </div>
+        <span class="tag tag-blue">Mock #0 基线档案</span>
+      </div>
+
+      <!-- 阅读诊断 -->
+      <div class="card" style="margin-bottom:20px;">
+        <div class="card-title">
+          <span>一、阅读 Reading（3.0 分 · 28/48 · 耗时 22m 54s）</span>
+          <span class="tag tag-rose">核心病灶：M1 完形拖慢节奏 → 掉入 Easy 档</span>
+        </div>
+        <div class="grid-2" style="margin-bottom:16px;">
+          <div>
+            <h4 style="font-size:14px;color:var(--text-muted);margin-bottom:12px;">Module 1（15/33 · 45.5% · 16m 01s）— 决定分档</h4>
+            <div id="diag-reading-m1"></div>
+          </div>
+          <div>
+            <h4 style="font-size:14px;color:var(--text-muted);margin-bottom:12px;">Module 2（13/15 · 86.7% · 6m 53s）— 分流至 Easy 档</h4>
+            <div id="diag-reading-m2"></div>
+            <div class="decision-verdict" style="margin-top:16px; border-left-color: var(--accent-sky);">
+              <strong>关键洞察：</strong>你并非看不懂文章！Module 2 轻松拿到 <strong>86.7%</strong>。失分高度集中在两处：① <code>Complete the Words</code> 不仅耗掉 9 分钟，还混杂了大量“认得但拼错”的词（如 <code>demonstated</code>、<code>grauall</code>、<code>hieraraccys</code>）；② 最后学术文章仅剩 38 秒被迫连错 4 题。
+            </div>
+          </div>
+        </div>
+
+        <h4 style="font-size:14px;color:var(--text-muted);margin-bottom:10px;">阅读错题与失分根因明细（已同步收录至「重点生词本」）</h4>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>题号</th>
+                <th>题型</th>
+                <th>你的答案</th>
+                <th>正确答案</th>
+                <th>根因归类</th>
+              </tr>
+            </thead>
+            <tbody id="diag-reading-mistakes"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- 听力诊断 -->
+      <div class="card" style="margin-bottom:20px;">
+        <div class="card-title">
+          <span>二、听力 Listening（4.5 分 · 29/35 · 耗时 9m 41s）</span>
+          <span class="tag tag-emerald">优势项：M1 90% 直通 Hard 档</span>
+        </div>
+        <div class="grid-2" style="margin-bottom:12px;">
+          <div class="kpi-card" style="background:var(--bg-surface-2);">
+            <div class="kpi-label"><span>Module 1 表现</span><span class="tag tag-emerald">90.0%</span></div>
+            <div style="font-size:14px;color:var(--text-secondary);">18 / 20（5m 40s）· 短对话反应 8/8 全对，Social Capital 学术讲座 4/4 全对！</div>
+          </div>
+          <div class="kpi-card" style="background:var(--bg-surface-2);">
+            <div class="kpi-label"><span>Module 2 表现 (Hard 档)</span><span class="tag tag-sky">73.3%</span></div>
+            <div style="font-size:14px;color:var(--text-secondary);">11 / 15（4m 01s）· 日常对话 4/4 全对；主要错在两篇高难学术讲座（错 3 题）。</div>
+          </div>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>题号</th>
+                <th>题型 / 话题</th>
+                <th>你的选项</th>
+                <th>正确选项</th>
+                <th>失分点分析</th>
+              </tr>
+            </thead>
+            <tbody id="diag-listening-mistakes"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- 写作诊断 -->
+      <div class="card" style="margin-bottom:20px;">
+        <div class="card-title">
+          <span>三、写作 Writing（3.0 分）</span>
+          <span class="tag tag-indigo">提分最快：查拼写 + 固定句式 + 展开论证</span>
+        </div>
+
+        <h4 style="font-size:14px;color:var(--text-muted);margin-bottom:10px;">1. Build a Sentence（7 / 10 · 6m 07s）错题复盘</h4>
+        <div class="table-wrap" style="margin-bottom:22px;">
+          <table>
+            <thead>
+              <tr>
+                <th>题号</th>
+                <th>题目与正误对比</th>
+                <th>语法规则提醒</th>
+              </tr>
+            </thead>
+            <tbody id="diag-bs-mistakes"></tbody>
+          </table>
+        </div>
+
+        <h4 style="font-size:14px;color:var(--text-muted);margin-bottom:10px;">2. Write an Email（致教务长 Dr. Smith 感谢信）原文精批 vs 5.0 示范改写</h4>
+        <div class="grid-2">
+          <div>
+            <div style="font-size:12px;color:var(--accent-rose);margin-bottom:6px;font-weight:600;">你的模考原文（红框为语法/拼写/语域问题）</div>
+            <div class="essay-box" id="diag-email-orig"></div>
+            <ul id="diag-email-issues" style="margin-top:10px;padding-left:18px;font-size:13px;color:var(--text-muted);"></ul>
+          </div>
+          <div>
+            <div style="font-size:12px;color:var(--accent-emerald);margin-bottom:6px;font-weight:600;">5.0 档位示范改写（保留你的原意，提升得体度与准确度）</div>
+            <div class="essay-box" id="diag-email-fix"></div>
+          </div>
+        </div>
+
+        <h4 style="font-size:14px;color:var(--text-muted);margin:20px 0 10px;">3. Write for an Academic Discussion（太空探索 vs 改善地球）原文精批 vs 5.0 示范改写</h4>
+        <div class="grid-2" style="margin-bottom:0;">
+          <div>
+            <div style="font-size:12px;color:var(--accent-rose);margin-bottom:6px;font-weight:600;">你的模考原文（约 103 词，缺同学观点互动与拼写检查）</div>
+            <div class="essay-box" id="diag-disc-orig"></div>
+            <ul id="diag-disc-issues" style="margin-top:10px;padding-left:18px;font-size:13px;color:var(--text-muted);"></ul>
+          </div>
+          <div>
+            <div style="font-size:12px;color:var(--accent-emerald);margin-bottom:6px;font-weight:600;">5.0 档位示范改写（回应 Paul/Kelly + 具体例证，约 135 词）</div>
+            <div class="essay-box" id="diag-disc-fix"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 口语说明 -->
+      <div class="card">
+        <div class="card-title">
+          <span>四、口语 Speaking（未评分 · 剩余评分次数 0）</span>
+          <span class="tag tag-sky">雅思 6.5 底子 · 预计基线 4.0–4.5</span>
+        </div>
+        <p style="font-size:14px;color:var(--text-secondary);margin-bottom:12px;">
+          本次套题已录音但平台未出分。题目包含 <strong>Listen and Repeat（Q1–7 图书馆导览）</strong> 与 <strong>Take an Interview（Q8–11 个人与职场时间管理）</strong>。其中访谈题出现的 <code>tardiness</code>（迟到）、<code>staff retention</code>（员工留存率）和 <code>circulation desk</code>（借还书台）已自动加入你的「重点生词本」。
+        </p>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 3: 分科提分路线图 ==================== -->
+    <section id="panel-roadmap" class="tab-panel">
+      <div class="section-head">
+        <div>
+          <h1 class="section-title">分科提分路线图（向总分 5.0 推进）</h1>
+          <p class="section-desc">按投入产出比排序：优先拉爆阅读（3.0 → 5.5）与写作（3.0 → 4.5），稳住听力（4.5 → 5.5）与口语（4.0 → 4.5）。勾选进度会自动保存。</p>
+        </div>
+      </div>
+      <div class="grid-2" id="roadmap-container"></div>
+    </section>
+
+    <!-- ==================== TAB 4: 重点生词本 ==================== -->
+    <section id="panel-vocab" class="tab-panel">
+      <div class="section-head">
+        <div>
+          <h1 class="section-title">重点生词与错词记录本</h1>
+          <p class="section-desc" id="vocab-stats">空闲时随时翻看 · 已自动收录首考 PF01 全部拼错词、留空词与学术高频词</p>
+        </div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <button class="btn btn-sm" id="btn-quiz-hide">遮挡中文自测</button>
+          <button class="btn btn-primary btn-sm" onclick="openVocabModal()">+ 添加生词</button>
+        </div>
+      </div>
+
+      <div class="vocab-toolbar">
+        <div class="filter-pills" id="vocab-filters">
+          <button class="pill active" data-filter="全部">全部</button>
+          <button class="pill" data-filter="重点标星">★ 重点标星</button>
+          <button class="pill" data-filter="未掌握">未掌握</button>
+          <button class="pill" data-filter="完形错词">完形错词</button>
+          <button class="pill" data-filter="学术高频">学术高频</button>
+          <button class="pill" data-filter="写作易拼错">写作易拼错</button>
+          <button class="pill" data-filter="自定义">自定义</button>
+          <button class="pill" data-filter="已掌握">已掌握</button>
+        </div>
+        <input type="search" id="vocab-search" class="search-input" placeholder="搜索单词、中文或备注..." style="min-width:230px;" />
+      </div>
+
+      <div class="vocab-grid" id="vocab-grid"></div>
+    </section>
+
+    <!-- ==================== TAB 5: 完形拼写训练 (C-Test Lab) ==================== -->
+    <section id="panel-ctest" class="tab-panel">
+      <div class="section-head">
+        <div>
+          <h1 class="section-title">托福完形拼写训练（Band 5.0 标准）</h1>
+          <p class="section-desc">
+            1:1 仿真 2026 新版托福 <code>Complete the Words</code>：给前一半字母拼后一半 · 融合你的错词本与开源学术词库（NAWL + AWL C1）
+          </p>
+        </div>
+        <div class="mode-switch" id="ctest-mode-switch">
+          <button class="pill active" data-mode="word">单题拼写模式</button>
+          <button class="pill" data-mode="passage">托福短文模式（50%错词 + 50%学术词）</button>
+        </div>
+      </div>
+
+      <!-- 模式 A：单题拼写模式 -->
+      <div id="ctest-word-view">
+        <div class="card" style="margin-bottom:20px;">
+          <div class="card-title">
+            <span>词源与出题策略</span>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
+              <span class="tag tag-muted tabular" id="wt-score-badge">本轮：0 / 0</span>
+              <button class="btn btn-sm" onclick="startWordDrill()">重新抽题（10 题）</button>
+            </div>
+          </div>
+          <div class="filter-pills" id="wt-pool-pills" style="margin-bottom:18px;">
+            <button class="pill active" data-pool="mix">50/50 混合（我的错词 + 5.0 学术词）</button>
+            <button class="pill" data-pool="missed">仅测我的错词本（未掌握）</button>
+            <button class="pill" data-pool="nawl">仅测开源 5.0 学术词（NAWL/AWL）</button>
+          </div>
+
+          <div id="wt-stage" class="ctest-stage"></div>
+        </div>
+      </div>
+
+      <!-- 模式 B：托福短文完形模式 -->
+      <div id="ctest-passage-view" style="display:none;">
+        <div class="card" style="margin-bottom:20px;">
+          <div class="card-title">
+            <span>选择仿真短文（每篇 10 空：5 个你已错过的词 + 5 个 NAWL/AWL 5.0 生僻学术词）</span>
+            <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;">
+              <span class="tag tag-blue tabular" id="pt-timer">02:30</span>
+              <button class="btn btn-sm" id="pt-hint-toggle" onclick="togglePassageHints()">中文提示：关</button>
+              <button class="btn btn-sm" onclick="resetCurrentPassage()">重做本篇</button>
+            </div>
+          </div>
+          <div class="filter-pills" id="pt-selector" style="margin-bottom:18px;"></div>
+          <div id="pt-stage"></div>
+        </div>
+      </div>
+
+      <!-- 开源词库说明与外部导入 -->
+      <div class="card">
+        <div class="card-title">
+          <span>开源学术词库来源（Band 5.0 / CEFR C1 标准）</span>
+          <label class="btn btn-sm" style="cursor:pointer;">
+            导入外部 CSV/TXT 词表
+            <input type="file" accept=".csv,.txt,.json" onchange="importExternalWordlist(event)" style="display:none;" />
+          </label>
+        </div>
+        <div class="grid-2" style="margin-bottom:0;" id="open-source-cards"></div>
+      </div>
+    </section>
+  </main>
+
+  <!-- ==================== 弹窗：录入新模考 ==================== -->
+  <div class="modal-backdrop" id="modal-mock">
+    <div class="modal">
+      <div class="card-title">
+        <span>录入新模考成绩</span>
+        <button class="btn btn-sm btn-ghost" onclick="closeModals()">✕</button>
+      </div>
+      <form onsubmit="submitNewMock(event)">
+        <div class="form-grid-2">
+          <div class="form-group">
+            <label>套题名称</label>
+            <input type="text" id="mock-name" class="form-input" placeholder="例如：26托福官方套题PF02" required />
+          </div>
+          <div class="form-group">
+            <label>模考日期</label>
+            <input type="date" id="mock-date" class="form-input" required />
+          </div>
+        </div>
+        <div class="form-grid-2">
+          <div class="form-group">
+            <label>阅读 Reading (1–6)</label>
+            <input type="number" id="mock-r" class="form-input" min="1" max="6" step="0.5" placeholder="例如 4.5" required />
+          </div>
+          <div class="form-group">
+            <label>听力 Listening (1–6)</label>
+            <input type="number" id="mock-l" class="form-input" min="1" max="6" step="0.5" placeholder="例如 5.0" required />
+          </div>
+          <div class="form-group">
+            <label>写作 Writing (1–6)</label>
+            <input type="number" id="mock-w" class="form-input" min="1" max="6" step="0.5" placeholder="例如 4.0" required />
+          </div>
+          <div class="form-group">
+            <label>口语 Speaking (1–6，未评可留空)</label>
+            <input type="number" id="mock-s" class="form-input" min="1" max="6" step="0.5" placeholder="留空表示未评分" />
+          </div>
+        </div>
+        <div class="form-group">
+          <label>复盘要点（例如路由档位、耗时变化、主要失分点）</label>
+          <textarea id="mock-notes" class="form-textarea" rows="3" placeholder="记录本次模考最关键的进步或问题..."></textarea>
+        </div>
+        <div style="display:flex;justify-content:flex-end;gap:10px;margin-top:16px;">
+          <button type="button" class="btn" onclick="closeModals()">取消</button>
+          <button type="submit" class="btn btn-primary">保存并更新决策看板</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ==================== 弹窗：添加生词 ==================== -->
+  <div class="modal-backdrop" id="modal-vocab">
+    <div class="modal">
+      <div class="card-title">
+        <span>添加重点生词</span>
+        <button class="btn btn-sm btn-ghost" onclick="closeModals()">✕</button>
+      </div>
+      <form onsubmit="submitNewVocab(event)">
+        <div class="form-grid-2">
+          <div class="form-group">
+            <label>英文单词 / 词组</label>
+            <input type="text" id="v-word" class="form-input" placeholder="例如：ubiquitous" required />
+          </div>
+          <div class="form-group">
+            <label>词性</label>
+            <input type="text" id="v-pos" class="form-input" placeholder="例如：adj." />
+          </div>
+        </div>
+        <div class="form-group">
+          <label>中文释义</label>
+          <input type="text" id="v-meaning" class="form-input" placeholder="例如：无处不在的；普遍存在的" required />
+        </div>
+        <div class="form-grid-2">
+          <div class="form-group">
+            <label>分类</label>
+            <select id="v-category" class="form-select">
+              <option value="完形错词">完形错词</option>
+              <option value="学术高频">学术高频</option>
+              <option value="写作易拼错">写作易拼错</option>
+              <option value="自定义">自定义</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>来源</label>
+            <input type="text" id="v-source" class="form-input" placeholder="例如：PF02 阅读 M1" />
+          </div>
+        </div>
+        <div class="form-group">
+          <label>托福英文例句（选填）</label>
+          <textarea id="v-example" class="form-textarea" rows="2" placeholder="输入一句托福学术或校园场景英文例句..."></textarea>
+        </div>
+        <div class="form-group">
+          <label>例句中文翻译（选填）</label>
+          <input type="text" id="v-example-zh" class="form-input" placeholder="输入例句对应的中文翻译..." />
+        </div>
+        <div class="form-group">
+          <label>易错备注 / 语境搭配（选填）</label>
+          <textarea id="v-note" class="form-textarea" rows="2" placeholder="记录当时的误拼、易混词或例句..."></textarea>
+        </div>
+        <div style="display:flex;justify-content:flex-end;gap:10px;margin-top:16px;">
+          <button type="button" class="btn" onclick="closeModals()">取消</button>
+          <button type="submit" class="btn btn-primary">加入生词本</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script src="data.js"></script>
+  <script src="academic-bank.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
