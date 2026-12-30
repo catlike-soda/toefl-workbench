@@ -1275,6 +1275,18 @@ function initCTestLab() {
   startWordDrill();
 }
 
+function applyHashRoute() {
+  const hash = window.location.hash.replace(/^#/, "");
+  if (!hash) return;
+  const tabName = hash === "ctest-passage" ? "ctest" : hash;
+  const tabBtn = document.querySelector(`.nav-tab[data-tab="${tabName}"]`);
+  if (tabBtn) tabBtn.click();
+  if (hash === "ctest-passage") {
+    const passageBtn = document.querySelector('#ctest-mode-switch .pill[data-mode="passage"]');
+    if (passageBtn) passageBtn.click();
+  }
+}
+
 // ---------------- Init ----------------
 document.addEventListener("DOMContentLoaded", () => {
   initTabs();
@@ -1285,6 +1297,7 @@ document.addEventListener("DOMContentLoaded", () => {
   renderRoadmap();
   renderVocab();
   initCTestLab();
+  applyHashRoute();
 
   document.querySelectorAll(".modal-backdrop").forEach(backdrop => {
     backdrop.addEventListener("click", e => {
